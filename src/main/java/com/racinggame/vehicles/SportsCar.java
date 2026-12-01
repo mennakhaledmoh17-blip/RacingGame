@@ -8,6 +8,32 @@ package com.racinggame.vehicles;
  *
  * @author hp
  */
-public class SportsCar {
+public class SportsCar extends Vehicle{
+    
+    
+    public SportsCar() {
+        super("SportsCar", 300, 150, 100);
+    }
+
+    @Override
+    public void onCollision(double penalty) {
+        applySpeedPenalty(penalty * 1);
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     
 }

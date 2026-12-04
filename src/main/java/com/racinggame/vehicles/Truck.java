@@ -18,25 +18,6 @@ public class Truck extends Vehicle{
     public void onCollision(double penalty) {
         applySpeedPenalty(penalty * 0.5);
     }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+      
     
 }

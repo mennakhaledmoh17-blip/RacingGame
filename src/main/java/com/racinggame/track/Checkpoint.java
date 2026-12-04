@@ -15,6 +15,13 @@ public class Checkpoint {
     private double height;
 
     public Checkpoint(double x, double y, double width, double height) {
+        
+         if (!Double.isFinite(x) || !Double.isFinite(y)
+            || !Double.isFinite(width) || !Double.isFinite(height)
+            || width <= 0 || height <= 0) {
+
+        throw new IllegalArgumentException("Invalid Checkpoint values");
+        }
         this.x=x;
         this.y=y;
         this.width=width;

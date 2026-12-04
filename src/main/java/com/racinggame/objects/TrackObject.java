@@ -17,6 +17,12 @@ public abstract class TrackObject {
     private boolean active;
 
     public TrackObject(double x, double y, double width, double height) {
+         if (!Double.isFinite(x) || !Double.isFinite(y)
+                || !Double.isFinite(width) || !Double.isFinite(height)
+                || width <= 0 || height <= 0) {
+
+            throw new IllegalArgumentException("Invalid TrackObject values");
+        }
         this.x = x;
         this.y = y;
         this.width = width;

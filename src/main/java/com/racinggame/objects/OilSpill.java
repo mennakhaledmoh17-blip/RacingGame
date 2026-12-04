@@ -16,6 +16,10 @@ public class OilSpill extends TrackObject {
     public OilSpill(double x, double y, double width,double height, double duration) {
 
         super(x, y, width, height);
+        
+         if (!Double.isFinite(duration) || duration <= 0) {
+        throw new IllegalArgumentException("Invalid oil spill duration");
+        }
         this.duration = duration;
     }
 

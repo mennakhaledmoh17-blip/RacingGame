@@ -3,7 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.racinggame.track;
+
 import com.racinggame.objects.TrackObject;
+import com.racinggame.objects.Obstacle;
+import com.racinggame.objects.Boost;
+import com.racinggame.objects.OilSpill;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,8 +31,19 @@ public class Track {
         checkpoints.add(new Checkpoint(100, 310, 40, 40));
 
         finishLine = new FinishLine(490, 460, 20, 150);
-    }
+    
+    
+        // Obstacles
+    objects.add(new Obstacle(500, 130, 35, 35, 10));
+    objects.add(new Obstacle(870, 350, 35, 35, 10));
 
+    // Boosts
+    objects.add(new Boost(500, 570, 35, 35, 1.5, 2));
+
+    // Oil Spill
+    objects.add(new OilSpill(130, 350, 35, 35, 1));
+    }
+    
     public List<Checkpoint> getCheckpoints() 
     {
         return checkpoints;

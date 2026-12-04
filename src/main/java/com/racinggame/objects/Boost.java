@@ -18,6 +18,11 @@ public class Boost extends TrackObject {
 
         super(x, y, width, height);
 
+         if (!Double.isFinite(boostMultiplier) || boostMultiplier <= 1
+            || !Double.isFinite(duration) || duration <= 0) {
+        throw new IllegalArgumentException("Invalid boost values");
+        }
+        
         this.boostMultiplier = boostMultiplier;
         this.duration = duration;
     }

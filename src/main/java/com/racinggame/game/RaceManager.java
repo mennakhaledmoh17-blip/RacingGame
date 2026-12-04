@@ -17,26 +17,19 @@ public class RaceManager {
 
     private Player player1;
     private Player player2;
-
     private Track track;
     private CollisionHandler collisionHandler;
 
     private int requiredLaps;
-
     private Player winner;
-
     private double raceTime;
     private boolean raceStarted;
 
-    // Previous positions, used to detect entering a checkpoint or finish line
     private double player1PreviousX;
     private double player1PreviousY;
-
     private double player2PreviousX;
     private double player2PreviousY;
 
-
-    // Constructor
     public RaceManager(Player player1, Player player2,
                        Track track, int requiredLaps) {
 
@@ -55,7 +48,6 @@ public class RaceManager {
         this.player1 = player1;
         this.player2 = player2;
         this.track = track;
-
         this.requiredLaps = requiredLaps;
 
         this.collisionHandler = new CollisionHandler();
@@ -67,8 +59,6 @@ public class RaceManager {
         savePreviousPositions();
     }
 
-
-    // Start or restart the race
     public void startRace() {
 
         player1.resetRaceProgress();
@@ -82,38 +72,32 @@ public class RaceManager {
         raceStarted = true;
     }
 
-
-    // Update the race during each game-loop frame
     public void update(double dt) {
 
-        if (!raceStarted || dt <= 0) {
+        if (!Double.isFinite(dt) || dt < 0) {
+            throw new IllegalArgumentException("Invalid dt.");
+        }
+
+        if (!raceStarted || dt == 0) {
             return;
         }
 
-        // Update race timer
         raceTime += dt;
 
-        // Check track boundaries
         collisionHandler.checkTrackBounds(player1, track);
         collisionHandler.checkTrackBounds(player2, track);
 
-        // Check obstacles and other track objects
         collisionHandler.checkCollisions(player1, track);
         collisionHandler.checkCollisions(player2, track);
 
-        // Update checkpoint and lap progress
         updatePlayerProgress(player1);
         updatePlayerProgress(player2);
 
-        // Check if someone has won
         checkWinner();
 
-        // Save positions for the next frame
         savePreviousPositions();
     }
 
-
-    // Update one player's checkpoint and lap progress
     public void updatePlayerProgress(Player player) {
 
         if (!raceStarted || player == null) {
@@ -142,47 +126,92 @@ public class RaceManager {
 
         int currentIndex = player.getCurrentCheckpointIndex();
 
-        // Check the next required checkpoint
-        if (currentIndex < checkpoints.size()) {
+        while (currentIndex < checkpoints.size()) {
 
             Checkpoint nextCheckpoint = checkpoints.get(currentIndex);
 
-            boolean wasInside =
-                    nextCheckpoint.contains(previousX, previousY);
+            if (crossesRectangle(
+                    previousX, previousY,
+                    currentX, currentY,
+                    nextCheckpoint.getX(),
+                    nextCheckpoint.getY(),
+                    nextCheckpoint.getWidth(),
+                    nextCheckpoint.getHeight())) {
 
-            boolean isInside =
-                    nextCheckpoint.contains(currentX, currentY);
-
-            // Count only when the vehicle enters the checkpoint
-            if (!wasInside && isInside) {
                 player.advanceCheckpoint();
+                currentIndex++;
+
+            } else {
+                break;
             }
         }
 
-        // All checkpoints have been passed in order
-        else {
+        if (currentIndex == checkpoints.size()) {
 
             FinishLine finishLine = track.getFinishLine();
 
-            boolean wasInside =
-                    finishLine.contains(previousX, previousY);
-
-            boolean isInside =
-                    finishLine.contains(currentX, currentY);
-
-            // Count a lap only when entering the finish line
-            if (!wasInside && isInside) {
+            if (crossesRectangle(
+                    previousX, previousY,
+                    currentX, currentY,
+                    finishLine.getX(),
+                    finishLine.getY(),
+                    finishLine.getWidth(),
+                    finishLine.getHeight())) {
 
                 player.incrementLapCount();
-
-                // Start checking checkpoints again for the next lap
                 player.resetCheckpointIndex();
             }
         }
     }
 
+    private boolean crossesRectangle(
+            double x1, double y1,
+            double x2, double y2,
+            double rectX, double rectY,
+            double rectWidth, double rectHeight) {
 
-    // Check whether one of the players has completed the required laps
+        double dx = x2 - x1;
+        double dy = y2 - y1;
+
+        double tMin = 0.0;
+        double tMax = 1.0;
+
+        double[] p = {-dx, dx, -dy, dy};
+
+        double[] q = {
+            x1 - rectX,
+            rectX + rectWidth - x1,
+            y1 - rectY,
+            rectY + rectHeight - y1
+        };
+
+        for (int i = 0; i < 4; i++) {
+
+            if (p[i] == 0) {
+
+                if (q[i] < 0) {
+                    return false;
+                }
+
+            } else {
+
+                double t = q[i] / p[i];
+
+                if (p[i] < 0) {
+                    tMin = Math.max(tMin, t);
+                } else {
+                    tMax = Math.min(tMax, t);
+                }
+
+                if (tMin > tMax) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     public void checkWinner() {
 
         if (!raceStarted) {
@@ -201,8 +230,6 @@ public class RaceManager {
         }
     }
 
-
-    // Save both vehicles' current positions
     private void savePreviousPositions() {
 
         player1PreviousX = player1.getVehicle().getX();
@@ -212,8 +239,6 @@ public class RaceManager {
         player2PreviousY = player2.getVehicle().getY();
     }
 
-
-    // Getters
     public Player getWinner() {
         return winner;
     }
@@ -222,4 +247,5 @@ public class RaceManager {
         return raceTime;
     }
 }
+
 

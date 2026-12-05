@@ -1,5 +1,5 @@
 
-package com.racinggame;
+/*package com.racinggame;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -27,5 +27,29 @@ public class RacingGame extends Application {
     public static void main(String[] args) {
         launch(args);
     }
+}*/
+
+package com.racinggame;
+
+import com.racinggame.ui.MenuScene;
+import javafx.application.Application;
+import javafx.stage.Stage;
+
+public class RacingGame extends Application {
+
+    @Override
+    public void start(Stage stage) {
+
+        MenuScene menu = new MenuScene();
+
+        stage.setTitle("Hot Wheels");
+        stage.setScene(menu.createScene());
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
 }
+
 
